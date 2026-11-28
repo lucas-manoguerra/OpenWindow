@@ -1,4 +1,4 @@
-name: P001 - compilación multiplataforma
+name: P001 - compilación y arranque
 
 on:
   push:
@@ -36,3 +36,44 @@ jobs:
       - name: Compilar kernel
         working-directory: prototypes/P001-kernel-boot
         run: cargo +nightly-2026-10-30 build --release
+
+      - name: Instalar QEMU y OVMF
+        if: matrix.sistema == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes qemu-system-x86 ovmf
+
+      - name: Obtener Limine
+        if: matrix.sistema == 'ubuntu-latest'
+        run: |
+          curl --fail --location --silent --show-error \
+            https://github.com/limine-bootloader/limine/releases/download/v12.9.6/limine-binary.tar.gz \
+            --output /tmp/limine-binary.tar.gz
+          echo "b38aabb042b0c0f9f562b7741be3c1204838d7bbacfa78bb411c674bd5b984ee  /tmp/limine-binary.tar.gz" | sha256sum --check
+          mkdir -p /tmp/limine
+          tar -xzf /tmp/limine-binary.tar.gz -C /tmp/limine
+          test -n "$(find /tmp/limine -type f -name BOOTX64.EFI -print -quit)"
+
+      - name: Arrancar kernel en QEMU con UEFI
+        if: matrix.sistema == 'ubuntu-latest'
+        working-directory: prototypes/P001-kernel-boot
+        shell: bash
+        run: |
+          set -euo pipefail
+          LIMINE_EFI="$(find /tmp/limine -type f -name BOOTX64.EFI -print -quit)"
+          OVMF_CODE="$(find /usr/share -type f -name 'OVMF_CODE*.fd' -print -quit)"
+          test -n "$LIMINE_EFI"
+          test -n "$OVMF_CODE"
+          set +e
+          timeout 20s make ejecutar LIMINE_EFI="$LIMINE_EFI" OVMF_CODE="$OVMF_CODE" > qemu.log 2>&1
+          estado=$?
+          set -e
+          cat qemu.log
+          if [ "$estado" -ne 124 ] && [ "$estado" -ne 0 ]; then
+            echo "QEMU terminó con un error: $estado"
+            exit "$estado"
+          fi
+          grep --fixed-strings "[OK] Entrada al kernel Rust" qemu.log
+          grep --fixed-strings "[OK] Revision base del protocolo Limine" qemu.log
+          grep --fixed-strings "[OK] Mapa de memoria recibido. Entradas:" qemu.log
+          grep --fixed-strings "P001: kernel en ejecucion." qemu.log
