@@ -18,6 +18,7 @@ ejecutar: preparar-esp
 	qemu-system-x86_64 \
 		-machine q35 \
 		-m 256M \
+		-display none \
 		-serial stdio \
 		-no-reboot \
 		-no-shutdown \
