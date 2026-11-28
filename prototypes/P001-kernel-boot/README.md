@@ -1,6 +1,6 @@
 # P001 — Arranque mínimo del kernel
 
-**Estado:** Planificado  
+**Estado:** En desarrollo  
 **Tipo:** Prototipo experimental  
 **Área:** Arranque y fundamentos del kernel
 
@@ -21,7 +21,7 @@ El prototipo intentará:
 - Emitir un mensaje identificable de inicio.
 - Permanecer en un estado de espera controlado.
 
-La elección del cargador de arranque se documentará como parte del experimento. Este prototipo no cierra la decisión arquitectónica pendiente del proyecto principal sobre cargador propio o Limine.
+Para este prototipo se recomienda Limine. La comparación y sus límites están documentados en [Evaluación del mecanismo de arranque](docs/decision-arranque.md). Esta elección experimental no cierra la decisión arquitectónica del proyecto principal.
 
 ## 3. Fuera de alcance
 
@@ -48,9 +48,15 @@ Un binario mínimo escrito en Rust puede ser cargado en el entorno virtual defin
 - Lenguaje: Rust, en modalidad `no_std` cuando corresponda.
 - Salida de diagnóstico: puerto serie virtual.
 
-Las versiones concretas de herramientas y dependencias se registrarán cuando se prepare el entorno reproducible.
+El proyecto inicial fija Rust nightly-2026-10-30, el target `x86_64-unknown-none` y la dependencia `limine` 0.6.5. Los requisitos y comandos están en [Entorno de desarrollo](docs/entorno.md).
 
-## 6. Pruebas y criterios de aceptación
+## 6. Implementación inicial
+
+Ya existe un esqueleto Cargo con punto de entrada, salida serie COM1 y solicitudes del protocolo Limine para validar la revisión base y recibir el mapa de memoria. También se incorporaron un script de enlace, configuración del cargador y tareas Make para preparar una unidad EFI virtual y ejecutar QEMU.
+
+Este código todavía no se considera compilado ni probado. La estructura se encuentra en etapa de implementación inicial.
+
+## 7. Pruebas y criterios de aceptación
 
 El prototipo se considerará validado cuando:
 
@@ -64,7 +70,7 @@ El prototipo se considerará validado cuando:
 
 Cada criterio deberá estar respaldado por una prueba o evidencia concreta. La compilación por sí sola no demuestra que el kernel haya arrancado.
 
-## 7. Evidencias
+## 8. Evidencias
 
 Se conservarán aquí, cuando estén disponibles:
 
@@ -74,7 +80,7 @@ Se conservarán aquí, cuando estén disponibles:
 - Versiones de herramientas.
 - Resultados de pruebas y errores encontrados.
 
-## 8. Conclusiones
+## 9. Conclusiones
 
 Se completará al cerrar el experimento. Debe distinguir claramente:
 
@@ -84,6 +90,6 @@ Se completará al cerrar el experimento. Debe distinguir claramente:
 - Qué conocimientos pueden ser útiles para OpenWindow.
 - Qué alternativas conviene investigar en otros prototipos.
 
-## 9. Relación con el proyecto principal
+## 10. Relación con el proyecto principal
 
 Este prototipo no modifica ni reemplaza la arquitectura documentada en la raíz del repositorio. Cualquier propuesta de incorporar resultados al proyecto principal deberá evaluarse y documentarse por separado.
