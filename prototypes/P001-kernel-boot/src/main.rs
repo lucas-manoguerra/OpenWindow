@@ -3,8 +3,8 @@
 
 use core::arch::asm;
 use core::panic::PanicInfo;
-use limine::{BaseRevision, RequestsEndMarker, RequestsStartMarker};
 use limine::request::MemmapRequest;
+use limine::{BaseRevision, RequestsEndMarker, RequestsStartMarker};
 
 const PUERTO_COM1: u16 = 0x3F8;
 
