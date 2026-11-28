@@ -37,11 +37,11 @@ jobs:
         working-directory: prototypes/P001-kernel-boot
         run: cargo +nightly-2026-10-30 build --release
 
-      - name: Instalar QEMU y OVMF
+      - name: Instalar QEMU, OVMF y herramientas EFI
         if: matrix.sistema == 'ubuntu-latest'
         run: |
           sudo apt-get update
-          sudo apt-get install --yes qemu-system-x86 ovmf
+          sudo apt-get install --yes qemu-system-x86 ovmf dosfstools gdisk mtools
 
       - name: Obtener Limine
         if: matrix.sistema == 'ubuntu-latest'
@@ -54,18 +54,32 @@ jobs:
           tar -xzf /tmp/limine-binary.tar.gz -C /tmp/limine
           test -n "$(find /tmp/limine -type f -name BOOTX64.EFI -print -quit)"
 
+      - name: Crear imagen EFI con partición GPT
+        if: matrix.sistema == 'ubuntu-latest'
+        working-directory: prototypes/P001-kernel-boot
+        run: |
+          LIMINE_EFI="$(find /tmp/limine -type f -name BOOTX64.EFI -print -quit)"
+          make imagen-esp LIMINE_EFI="$LIMINE_EFI"
+
       - name: Arrancar kernel en QEMU con UEFI
         if: matrix.sistema == 'ubuntu-latest'
         working-directory: prototypes/P001-kernel-boot
         shell: bash
         run: |
           set -euo pipefail
-          LIMINE_EFI="$(find /tmp/limine -type f -name BOOTX64.EFI -print -quit)"
           OVMF_CODE="$(find /usr/share -type f -name 'OVMF_CODE*.fd' -print -quit)"
-          test -n "$LIMINE_EFI"
           test -n "$OVMF_CODE"
           set +e
-          timeout 20s make ejecutar LIMINE_EFI="$LIMINE_EFI" OVMF_CODE="$OVMF_CODE" > qemu.log 2>&1
+          timeout 20s qemu-system-x86_64 \
+            -machine q35 \
+            -m 256M \
+            -display none \
+            -serial stdio \
+            -no-reboot \
+            -no-shutdown \
+            -drive if=pflash,format=raw,unit=0,file="$OVMF_CODE",readonly=on \
+            -drive if=ide,format=raw,file=build/openwindow-esp.img \
+            -boot order=c > qemu.log 2>&1
           estado=$?
           set -e
           cat qemu.log
