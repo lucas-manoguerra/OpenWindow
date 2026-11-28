@@ -17,7 +17,7 @@ Los prototipos sirven para investigar conceptos, comparar alternativas, validar 
 
 | Identificador | Prototipo | Objetivo | Estado |
 |---|---|---|---|
-| P001 | [Arranque mínimo del kernel](P001-kernel-boot/README.md) | Comprobar la transferencia de control desde el cargador hasta un kernel mínimo en Rust | Planificado |
+| P001 | [Arranque mínimo del kernel](P001-kernel-boot/README.md) | Comprobar la transferencia de control desde el cargador hasta un kernel mínimo en Rust | En desarrollo |
 
 ## Ciclo de vida
 
