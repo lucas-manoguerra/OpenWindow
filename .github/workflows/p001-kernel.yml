@@ -1,0 +1,32 @@
+name: P001 - compilación
+
+on:
+  push:
+    paths:
+      - "prototypes/P001-kernel-boot/**"
+      - ".github/workflows/p001-kernel.yml"
+  pull_request:
+    paths:
+      - "prototypes/P001-kernel-boot/**"
+      - ".github/workflows/p001-kernel.yml"
+  workflow_dispatch:
+
+jobs:
+  compilacion:
+    name: Compilar kernel experimental
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar Rust nightly y target
+        run: |
+          rustup toolchain install nightly-2026-10-30 --profile minimal --component rustfmt --target x86_64-unknown-none
+
+      - name: Verificar formato
+        working-directory: prototypes/P001-kernel-boot
+        run: cargo +nightly-2026-10-30 fmt -- --check
+
+      - name: Compilar kernel
+        working-directory: prototypes/P001-kernel-boot
+        run: cargo +nightly-2026-10-30 build --release
