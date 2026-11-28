@@ -52,15 +52,15 @@ El proyecto inicial fija Rust nightly-2026-10-30, el target `x86_64-unknown-none
 
 ## 6. Implementación inicial
 
-Ya existe un esqueleto Cargo con punto de entrada, salida serie COM1 y solicitudes del protocolo Limine para validar la revisión base y recibir el mapa de memoria. También se incorporaron un script de enlace, configuración del cargador y tareas Make para preparar una unidad EFI virtual y ejecutar QEMU.
+Existe un esqueleto Cargo con punto de entrada, salida serie COM1 y solicitudes del protocolo Limine para validar la revisión base y recibir el mapa de memoria. También se incorporaron un script de enlace, configuración del cargador y tareas Make para preparar una unidad EFI virtual y ejecutar QEMU.
 
-Este código todavía no se considera compilado ni probado. La estructura se encuentra en etapa de implementación inicial.
+La compilación de lanzamiento y la comprobación de formato ya pasaron en los runners de Ubuntu, macOS y Windows de GitHub Actions. El resultado está registrado en [la ejecución 3 de P001](https://github.com/lucas-manoguerra/OpenWindow/actions/runs/46178605029), sobre el commit `49b6126d04e96f324fad69fe2627458268f0d2fe`.
+
+Este resultado demuestra que el código compila para el target configurado en esos entornos. No demuestra todavía que la imagen de arranque pueda generarse ni que el kernel arranque en QEMU.
 
 ## 7. Pruebas y criterios de aceptación
 
-El prototipo se considerará validado cuando:
-
-- [ ] El proyecto compile para el objetivo seleccionado.
+- [x] El proyecto compile para el objetivo seleccionado en CI (Ubuntu, macOS y Windows).
 - [ ] La imagen de arranque pueda generarse de forma reproducible.
 - [ ] QEMU inicie la imagen con firmware UEFI.
 - [ ] El cargador transfiera el control al código del kernel.
@@ -79,6 +79,8 @@ Se conservarán aquí, cuando estén disponibles:
 - Capturas relevantes.
 - Versiones de herramientas.
 - Resultados de pruebas y errores encontrados.
+
+El detalle de la primera validación de CI está en [Pruebas](tests/README.md).
 
 ## 9. Conclusiones
 
