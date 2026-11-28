@@ -27,7 +27,7 @@ SECTIONS
         KEEP(*(.limine_req_start))
         KEEP(*(.limine_reqs))
         KEEP(*(.limine_req_end))
-    } :rodata
+    } :data
 
     .data : ALIGN(4K)
     {
